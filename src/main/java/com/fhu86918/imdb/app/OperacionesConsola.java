@@ -23,7 +23,6 @@ public class OperacionesConsola {
     private final CommentRepository commentRepository;
     private final MovieListRepository movieListRepository;
 
-    // COMPROBACIÓN 1: Ficha de la película 207992 (con colecciones LAZY)
     @Transactional(readOnly = true)
     public void comprobacion1FichaMatrix() {
         System.out.println("== 1 · Ficha de la película 207992 ==");
@@ -49,9 +48,8 @@ public class OperacionesConsola {
         System.out.println("\n");
     }
 
-    // COMPROBACIÓN 9 (alta si no existe): usuario prueba, comentario y lista
     @Transactional
-    public void comprobacion9CrearDatos() {
+    public void comprobacion9DatosDePrueba() {
         System.out.println("== 9 · Crear y releer datos de prueba ==");
 
         User user = userRepository.findByUsername("prueba").orElseGet(() -> {
@@ -88,9 +86,8 @@ public class OperacionesConsola {
         }
     }
 
-    // COMPROBACIÓN 9 (lectura de verificación desde BD)
     @Transactional(readOnly = true)
-    public void comprobacion9ReleerDatos() {
+    public void releerComprobacion9() {
         User user = userRepository.findByUsername("prueba").orElseThrow();
         MovieList lista = movieListRepository.findByUserAndName(user, "Ciencia ficción").orElseThrow();
         List<Comment> comentarios = commentRepository.findByMovieId(207992);
@@ -101,9 +98,8 @@ public class OperacionesConsola {
         System.out.println();
     }
 
-    // COMPROBACIÓN 10 (alta): película de prueba + director + género + papel + comentario + lista
     @Transactional
-    public Integer comprobacion10CrearPelicula() {
+    public Integer crearPeliculaDePrueba() {
         Director director = directorRepository.findByFirstNameAndLastName("Quentin", "Tarantino").orElseThrow();
         Genre genre = genreRepository.findByName("Sci-Fi").orElseThrow();
         Actor kevinBacon = actorRepository.findByFirstNameAndLastName("Kevin", "Bacon").orElseThrow();
@@ -137,9 +133,8 @@ public class OperacionesConsola {
         return nueva.getId();
     }
 
-    // COMPROBACIÓN 10 (verificación antes y después del borrado)
     @Transactional(readOnly = true)
-    public void comprobacion10MostrarEstado(String momento, Integer movieId) {
+    public void mostrarEstadoComprobacion10(String momento, Integer movieId) {
         User user = userRepository.findByUsername("prueba").orElseThrow();
         MovieList lista = movieListRepository.findByUserAndName(user, "Ciencia ficción").orElseThrow();
         int peliculasKevin = roleRepository
@@ -153,16 +148,17 @@ public class OperacionesConsola {
                 + " | Comentarios en película de prueba: " + comentariosPrueba);
     }
 
-    // COMPROBACIÓN 10 (borrado en cascada + limpieza de listas)
     @Transactional
-    public void comprobacion10BorrarPelicula(Integer movieId) {
+    public void borrarPeliculaDePrueba(Integer movieId) {
+        // 1. Quitar la película de todas las listas (relación unidireccional)
         List<MovieList> listas = movieListRepository.findByMoviesId(movieId);
         Movie pelicula = movieRepository.findById(movieId).orElseThrow();
         for (MovieList lista : listas) {
             lista.getMovies().remove(pelicula);
             movieListRepository.save(lista);
         }
-        movieListRepository.flush();
+
+        // 2. Borrar la película (limpia movies_directors, movies_genres, roles y comments)
         movieRepository.delete(pelicula);
     }
 }
