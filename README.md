@@ -2,7 +2,7 @@
 
 Proyecto del módulo **Desarrollo Web en Entorno Servidor** (2.º DAW). Versión reducida de IMDb con Spring Boot, JPA y MariaDB.
 
-**Autor o autora:** <Tu nombre y apellidos>
+**Autor:** Raúl Samuel Asensi González
 
 **Entrega actual:** `entrega-ut2`
 
@@ -80,3 +80,4 @@ classDiagram
   Movie "1" -- "*" Comment : recibe
   User "1" -- "*" MovieList : crea
   MovieList "*" --> "*" Movie : contiene
+```
