@@ -153,8 +153,4 @@ En `templates/fragmentos.html` se definen tres fragmentos usados en todas las pl
 
 ## Uso de IA
 
-<!-- Indica aquí tu declaración de uso de IA conforme a las normas de la profesora y borra este comentario. -->
-
-## Uso de IA
-
-He utilizado la IA en primer lugar, para resolver errores que no tenían que ver con código mal aplicado, como sale en algunos commits de 'fix', por ejemplo, y en segundo lugar para toda la documentación textual(básicamente el README.md).
+He utilizado la IA en primer lugar, para resolver errores que no tenían que ver con código mal aplicado, como sale en algunos commits de 'fix'(por ejemplo), en segundo lugar para la cración de los .html sencillos, y por último para toda la documentación textual(básicamente el README.md).
