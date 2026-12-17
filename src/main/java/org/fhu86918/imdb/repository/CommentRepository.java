@@ -11,7 +11,7 @@ public interface CommentRepository extends JpaRepository<Comment, Long> {
 
     List<Comment> findByMovieId(Integer movieId);
 
-    boolean existsByUserAndMovie(User user, Movie movie);
+    boolean existsByAuthorIdAndMovieId(Long OwnerId, Integer movieId);
 
     long countByMovieId(Integer movieId);
 }

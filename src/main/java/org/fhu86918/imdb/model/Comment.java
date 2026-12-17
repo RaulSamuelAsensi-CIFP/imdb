@@ -35,7 +35,7 @@ public class Comment {
     private LocalDateTime updatedAt;
 
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id", nullable = false)
+    @JoinColumn(name = "owner_id", nullable = false)
     private User author;
 
     // movie_id será integer, el mismo tipo que movies.id: la FK se crea sin problemas.

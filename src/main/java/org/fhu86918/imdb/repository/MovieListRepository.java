@@ -9,7 +9,7 @@ import java.util.Optional;
 
 public interface MovieListRepository extends JpaRepository<MovieList, Long> {
 
-    Optional<MovieList> findByUserAndName(User user, String name);
+    Optional<MovieList> findByOwnerIdAndName(Long userId, String name);
 
     List<MovieList> findByMoviesId(Integer movieId);
 }
