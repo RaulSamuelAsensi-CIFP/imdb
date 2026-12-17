@@ -7,13 +7,7 @@ import java.util.List;
 
 public interface MovieRepository extends JpaRepository<Movie, Integer> {
 
-    List<Movie> findByDirectorsFirstNameAndDirectorsLastNameOrderByYearAsc(String firstName, String lastName);
-
-    List<Movie> findByGenresNameOrderByRatingDesc(String genreName);
-
     List<Movie> findTop10ByRatingIsNotNullOrderByRatingDescNameAsc();
 
-    List<Movie> findByRatingIsNull();
-
-    List<Movie> findByNameContainingIgnoreCase(String text);
+    List<Movie> findByDirectorsIdOrderByYearAsc(Integer directorId);
 }

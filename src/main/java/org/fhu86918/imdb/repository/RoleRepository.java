@@ -9,7 +9,5 @@ public interface RoleRepository extends JpaRepository<Role, Integer> {
 
     List<Role> findByMovieIdOrderByActorLastNameAsc(Integer movieId);
 
-    List<Role> findByActorFirstNameAndActorLastNameOrderByMovieYearAsc(String firstName, String lastName);
-
-    long countByMovieId(Integer movieId);
+    List<Role> findByActorIdOrderByMovieYearAsc(Integer actorId);
 }
