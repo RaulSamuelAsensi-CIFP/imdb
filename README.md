@@ -1,10 +1,10 @@
 # imdb_dwes
 
-Proyecto del módulo **Desarrollo Web en Entorno Servidor** (2.º DAW). Versión reducida de IMDb con Spring Boot, JPA y MariaDB.
+Proyecto del módulo **Desarrollo Web en Entorno Servidor** (2.º DAW). Versión reducida de IMDb con Spring Boot, JPA, Thymeleaf y MariaDB.
 
 **Autor:** Raúl Samuel Asensi González
 
-**Entrega actual:** `entrega-ut2`
+**Entrega actual:** `entrega-ut3`
 
 ## Modelo de clases
 
@@ -85,54 +85,76 @@ classDiagram
 ## Cómo arrancar
 
 1. Requisitos: Java 21, MariaDB arrancado en `localhost:3306` e IntelliJ IDEA.
-2. Ejecuta el script `imdb_dwes_entidades.sql` en HeidiSQL o desde el panel *Database* de IntelliJ (*SQL Scripts › Run SQL Script...*) para crear la base de datos `imdb_dwes` con las cuatro tablas iniciales (`actors`, `directors`, `genres` y `movies`).
-3. Abre `src/main/resources/application.properties` y ajusta `spring.datasource.username` y `spring.datasource.password` a las credenciales de tu servidor MariaDB local. Asegúrate de que `imdb_dwes_relaciones.sql` está en `src/main/resources/`.
-4. Ejecuta la clase principal `org.fhu86918.imdb.ImdbApplication` en IntelliJ. Hibernate creará las tablas restantes, Spring cargará automáticamente `imdb_dwes_relaciones.sql` y la consola imprimirá las 10 comprobaciones numeradas antes de terminar con código 0.
+2. Ejecuta `imdb_dwes_entidades.sql` en HeidiSQL o en el panel *Database* de IntelliJ para crear la base de datos `imdb_dwes` desde cero.
+3. Revisa `src/main/resources/application.properties` y ajusta `spring.datasource.username` y `spring.datasource.password` a tu MariaDB local.
+4. Arranca la clase principal `org.fhu86918.imdb.ImdbApplication` una vez: Hibernate crea las tablas restantes (`users`, `comments`, `movie_lists`, `movie_lists_movies` y tablas intermedias) y Spring carga automáticamente `src/main/resources/imdb_dwes_relaciones.sql`.
+5. Ejecuta `imdb_dwes_pruebas.sql` en tu cliente de MariaDB para cargar los usuarios, comentarios y listas de prueba.
+6. Con la aplicación en marcha, abre `http://localhost:8080/` en el navegador.
 
 ## Qué hace
 
 ### Entrega 1 · UT2
 
-- Mapea con Spring Data JPA las 8 entidades del dominio (`Movie`, `Director`, `Genre`, `Actor`, `Role`, `User`, `Comment` y `MovieList`) y los 2 enumerados (`Gender` y `UserRole`) en `com.fhu86918.imdb.model`, con todas sus relaciones, claves `IDENTITY`, colecciones `Set`, restricciones de unicidad, longitudes y cascadas.
-- Define un repositorio `JpaRepository` por entidad en `com.fhu86918.imdb.repository` con métodos de consulta derivados.
-- Incluye `ComprobacionConsola` (`CommandLineRunner`) y `OperacionesConsola` en `com.fhu86918.imdb.app`, que al arrancar ejecutan de forma automática las 10 comprobaciones de lectura, alta controlada y borrado en cascada sobre `imdb_dwes`.
+- Modelo de datos mapeado con Spring Data JPA y repositorios de acceso a datos sobre MariaDB.
+
+### Entrega 2 · UT3 y UT4
+
+| Ruta | Descripción |
+| :--- | :--- |
+| `GET /` | Portada con el Top 10 de películas mejor valoradas (CU-01) |
+| `GET /movies/{id}` | Ficha de película con cartel, datos, géneros, directores, reparto y comentarios (CU-03) |
+| `GET /actors/{id}` | Ficha de actor con su filmografía ordenada por año y el papel en cada película (CU-04) |
+| `GET /directors/{id}` | Ficha de director con las películas que dirigió ordenadas por año (CU-05) |
+| `GET /lists/{id}` | Detalle de una lista por su id con su descripción, dueño y películas ordenadas por título (CU-12) |
 
 ## Cómo se prueba
 
-- Al ejecutar `ImdbApplication`, `ComprobacionConsola` lanza automáticamente las 10 comprobaciones en la consola de IntelliJ.
-- Tras el arranque (y también tras repetir el arranque varias veces), en el cliente de MariaDB las tablas intermedias deben tener exactamente **41** filas en `movies_directors`, **103** en `movies_genres` y **1.989** en `roles`, sin duplicarse y sin columnas añadidas a las cuatro tablas originales.
-- La salida completa obtenida tras arrancar sobre una base de datos recién creada se encuentra en el fichero `salida-consola.txt`, en la raíz del proyecto.
+Comprobaciones realizadas en el navegador con **F12 › Red** sobre una base de datos recién creada con `imdb_dwes_entidades.sql`, primer arranque e `imdb_dwes_pruebas.sql`:
+
+| N.º | Abre | Resultado esperado | Resultado |
+| :---: | :--- | :--- | :---: |
+| 1 | `/` | 10 películas, de *Godfather, The* (9.0) a *Garden State* (8.3); *Reservoir Dogs* (8.3) queda fuera por el desempate y las dos sin nota no aparecen | OK |
+| 2 | `/movies/207992` | *Matrix, The* (1999, 8.5), Action, Sci-Fi y Thriller, Andy y Larry Wachowski enlazados, 36 papeles y 3 comentarios en orden: `luis` (editado), «Usuario dado de baja» y `ana` con `<b>Imprescindible</b>` visible tal cual | OK |
+| 3 | `/movies/30959` | *Batman Begins* (2005), «Sin nota» y mensaje de que no hay comentarios | OK |
+| 4 | `/actors/22591` | Kevin Bacon: 9 películas de *Animal House* (1978, Chip Diller) a *Mystic River* (2003, Sean Devine) | OK |
+| 5 | `/directors/78273` | Quentin Tarantino: *Reservoir Dogs* (1992), *Pulp Fiction* (1994), *Kill Bill: Vol. 1* (2003) y *Kill Bill: Vol. 2* (2004) | OK |
+| 6 | `/lists/1` | «Ciencia ficción» de `ana`, con su descripción y 6 películas de *Aliens* a *Vanilla Sky* | OK |
+| 7 | `/movies/9999`, `/actors/9999`, `/lists/999`, `/no/existe` y `/movies/abc` | Códigos 404, 404, 404, 404 y 400 en F12 › Red, cada uno con su página de error propia, cabecera y pie | OK |
 
 ## Decisiones y limitaciones
 
-### 1. Lado propietario de cada relación muchos a muchos
+### 1. El viaje de `GET /movies/9999` hasta el 404
 
-En `Movie`–`Director` (`Movie.directors`) y `Movie`–`Genre` (`Movie.genres`), el lado propietario es `Movie` porque en el dominio los directores y géneros se asignan y modifican al dar de alta o editar una película, mientras `Director.movies` y `Genre.movies` actúan como lado inverso (`mappedBy`). En `MovieList`–`Movie` (`MovieList.movies`), al ser unidireccional, `MovieList` es el único lado y por tanto el propietario de la tabla intermedia `movie_lists_movies`.
+El navegador envía `GET /movies/9999`, que el `DispatcherServlet` dirige a `MovieController.detail(9999, model)`. Este llama a `MovieService.findDetail(9999)` (`MovieServiceImpl`), que busca en `MovieRepository.findById(9999)` y, al obtener un `Optional` vacío, lanza `NoEncontradoException`. La excepción la intercepta `ManejadorErrores.noEncontrado()` (`@ControllerAdvice`), que fija el código HTTP 404 con `@ResponseStatus(HttpStatus.NOT_FOUND)` y devuelve la plantilla `error/404`.
 
-### 2. Por qué `Role` es una clase y no una relación muchos a muchos
+### 2. DTO en lugar de entidades en el controlador
 
-`Role` se modela como entidad propia entre `Actor` y `Movie` porque la asociación tiene un atributo específico: el nombre del personaje (`Role.characterName`, columna `role`). Además, una relación `@ManyToMany` pura no permite almacenar ese dato ni que un mismo actor tenga varios papeles distintos en la misma película, mientras que `Role` sí lo permite manteniendo la unicidad con `@UniqueConstraint` sobre `(actor_id, movie_id, role)`.
+Los controladores solo reciben DTO (`record` del paquete `org.fhu86918.imdb.dto`) para desacoplar la capa web del modelo de base de datos y pasar a Thymeleaf solo los datos ya preparados. Si el controlador pusiera la entidad `Movie` en el `Model` con `spring.jpa.open-in-view=false`, al renderizar la plantilla e intentar acceder a relaciones `LAZY` (como géneros, directores, reparto o comentarios) la sesión de Hibernate ya estaría cerrada y lanzaría `LazyInitializationException`.
 
-### 3. Por qué `MovieList` → `Movie` es unidireccional
+### 3. Dónde se leen el reparto y los comentarios
 
-Una lista necesita acceder a sus películas (`MovieList.movies`), pero ningún caso de uso necesita navegar desde una película hacia las listas de usuarios que la incluyen. Hacerla bidireccional facilitaría retirar la película de las listas al borrarla, pero a cambio introduciría acoplamiento innecesario en `Movie`, mayor carga en memoria y riesgo de errores de carga `LAZY` o bucles en `toString`.
+El reparto y los comentarios se leen dentro de `MovieServiceImpl.findDetail(Integer id)` mediante `RoleRepository.findByMovieIdOrderByActorLastNameAsc(id)` y `CommentRepository.findByMovieIdOrderByCreatedAtDesc(id)`, accediendo a `r.getActor()` y `c.getUser()` para construir `RoleSummary` y `CommentSummary`. No se produce `LazyInitializationException` porque el método lleva `@Transactional(readOnly = true)`, manteniendo abierta la sesión de Hibernate hasta construir el DTO completo.
 
-### 4. Cascadas y efecto en la comprobación 10
+### 4. Interfaz, implementación e inyección por constructor
 
-Se ha aplicado `cascade = CascadeType.REMOVE` y `orphanRemoval = true` en `Movie.roles` y `Movie.comments`, porque ni los papeles de reparto ni los comentarios tienen sentido sin su película. Si se quitan estas cascadas, el borrado de la película de prueba en la comprobación 10 falla con `Cannot delete or update a parent row: a foreign key constraint fails`, ya que las filas de `roles` y `comments` seguirían apuntando a `movies.id`.
+Dividir cada servicio en interfaz (`MovieService`, `ActorService`, `DirectorService`, `MovieListService`) e implementación `@Service` (`*ServiceImpl`) hace que los controladores dependan de un contrato y no de una clase concreta, facilitando cambios futuros o pruebas aisladas. Pasar los repositorios por el constructor a atributos `final` garantiza que el servicio no puede instanciarse sin sus dependencias y deja explícito todo lo que necesita.
 
-### 5. Cómo se evita `LazyInitializationException` en la consola
+### 5. El comentario con `<b>`: `th:text` frente a `th:utext`
 
-Las operaciones que recorren colecciones `LAZY` (como `Movie.genres`, `Movie.directors` en la comprobación 1 o `MovieList.movies` en las comprobaciones 9 y 10) se han colocado en el bean `OperacionesConsola` anotadas con `@Transactional`. Al ser llamadas desde `ComprobacionConsola`, la invocación pasa por el proxy de Spring y la sesión de Hibernate permanece abierta durante todo el método.
+En la ficha de Matrix, el comentario de `ana` muestra literalmente `<b>Imprescindible</b>` porque `templates/movies/detail.html` pinta el texto con `th:text`, que escapa automáticamente los caracteres especiales de HTML. Si se utilizase `th:utext`, el navegador interpretaría el HTML y pondría la palabra en negrita; si cualquier usuario pudiera escribir comentarios, eso abriría una vulnerabilidad XSS que permitiría inyectar código `<script>` ejecutable en el navegador de otros usuarios.
 
-### 6. Por qué unos `id` son `Integer` y otros `Long`
+### 6. Fragmentos y cómo añadir un enlace al menú
 
-Las tablas `movies`, `directors`, `actors` y `genres` ya existen en `imdb_dwes_entidades.sql` con clave primaria `int(11)`, por lo que sus entidades (y `Role`) usan `Integer` para que las claves ajenas generadas por Hibernate coincidan en tipo y MariaDB valide la integridad referencial. En cambio, `users`, `comments` y `movie_lists` las crea Hibernate desde cero con tipo `bigint`, por lo que pueden usar `Long`.
+En `templates/fragmentos.html` se definen tres fragmentos usados en todas las plantillas mediante `th:replace`: `cabeza(titulo)` (el único que recibe parámetro, para personalizar el `<title>`), `cabecera` y `pie`. Si mañana hubiera que añadir un enlace *Mis listas* al menú de navegación de toda la aplicación, solo habría que modificar un único fichero: `templates/fragmentos.html`, dentro del fragmento `cabecera`.
 
 ### Limitaciones
 
-- Ninguna: todas las entidades, relaciones, restricciones y las 10 comprobaciones funcionan correctamente.
+- Ninguna dentro del alcance de la entrega 2: las cinco páginas de consulta, los fragmentos y las páginas de error funcionan según las comprobaciones.
 
 ## Uso de IA
 
-He utilizado la IA en primer lugar, para resolver errores que no tenían que ver con código, por ejemplo, para un error de ruta en los archivos la carpeta 'com.fhu86918.imdb.repository'; y en segundo lugar, para toda la documentación textual (básicamente el README.md).
+<!-- Indica aquí tu declaración de uso de IA conforme a las normas de la profesora y borra este comentario. -->
+
+## Uso de IA
+
+He utilizado la IA en primer lugar, para resolver errores que no tenían que ver con código mal aplicado, como sale en algunos commits de 'fix', por ejemplo, y en segundo lugar para toda la documentación textual(básicamente el README.md).
