@@ -1,20 +1,22 @@
-package com.fhu86918.imdb.model;
+package org.fhu86918.imdb.model;
 
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import lombok.ToString;
 
 import java.util.HashSet;
 import java.util.Set;
 
+/**
+ * Director. Tabla existente: directors (creada por imdb_dwes_entidades.sql).
+ * Lado inverso de la relación muchos a muchos con Movie.
+ */
 @Entity
 @Table(name = "directors")
 @Getter
 @Setter
 @NoArgsConstructor
-@ToString
 public class Director {
 
     @Id
@@ -28,6 +30,5 @@ public class Director {
     private String lastName;
 
     @ManyToMany(mappedBy = "directors")
-    @ToString.Exclude
     private Set<Movie> movies = new HashSet<>();
 }

@@ -87,7 +87,7 @@ classDiagram
 1. Requisitos: Java 21, MariaDB arrancado en `localhost:3306` e IntelliJ IDEA.
 2. Ejecuta el script `imdb_dwes_entidades.sql` en HeidiSQL o desde el panel *Database* de IntelliJ (*SQL Scripts › Run SQL Script...*) para crear la base de datos `imdb_dwes` con las cuatro tablas iniciales (`actors`, `directors`, `genres` y `movies`).
 3. Abre `src/main/resources/application.properties` y ajusta `spring.datasource.username` y `spring.datasource.password` a las credenciales de tu servidor MariaDB local. Asegúrate de que `imdb_dwes_relaciones.sql` está en `src/main/resources/`.
-4. Ejecuta la clase principal `com.fhu86918.imdb.ImdbApplication` en IntelliJ. Hibernate creará las tablas restantes, Spring cargará automáticamente `imdb_dwes_relaciones.sql` y la consola imprimirá las 10 comprobaciones numeradas antes de terminar con código 0.
+4. Ejecuta la clase principal `org.fhu86918.imdb.ImdbApplication` en IntelliJ. Hibernate creará las tablas restantes, Spring cargará automáticamente `imdb_dwes_relaciones.sql` y la consola imprimirá las 10 comprobaciones numeradas antes de terminar con código 0.
 
 ## Qué hace
 
