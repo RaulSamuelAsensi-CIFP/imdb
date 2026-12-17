@@ -2,7 +2,7 @@
 
 Proyecto del módulo **Desarrollo Web en Entorno Servidor** (2.º DAW). Versión reducida de IMDb con Spring Boot, JPA y MariaDB.
 
-**Autor o autora:** <Tu nombre y apellidos>
+**Autor:** Raúl Samuel Asensi González
 
 **Entrega actual:** `entrega-ut2`
 
@@ -135,4 +135,4 @@ Las tablas `movies`, `directors`, `actors` y `genres` ya existen en `imdb_dwes_e
 
 ## Uso de IA
 
-<Indica aquí tu declaración de uso de IA conforme a las normas indicadas por la profesora.>
+He utilizado la IA en primer lugar, para resolver errores que no tenían que ver con código, por ejemplo, para un error de ruta en los archivos la carpeta 'com.fhu86918.imdb.repository'; y en segundo lugar, para toda la documentación textual (básicamente el README.md).
