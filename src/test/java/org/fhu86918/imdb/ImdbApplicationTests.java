@@ -1,4 +1,4 @@
-package com.fhu86918.imdb;
+package org.fhu86918.imdb;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
