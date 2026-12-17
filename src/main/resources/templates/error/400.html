@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Petición incorrecta')}"></head>
+<body>
+<header th:replace="~{fragmentos :: cabecera}"></header>
+<main>
+    <h1>400 · Petición incorrecta</h1>
+    <p th:text="${mensaje != null ? mensaje : 'Los datos de la dirección no son válidos.'}">Petición incorrecta</p>
+    <p><a th:href="@{/}">Volver a la portada</a></p>
+</main>
+<footer th:replace="~{fragmentos :: pie}"></footer>
+</body>
+</html>

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="cabeza(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo + ' · imdb_dwes'}">imdb_dwes</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body>
+<header th:fragment="cabecera">
+    <strong>imdb_dwes</strong>
+    <nav>
+        <a th:href="@{/}">Portada</a>
+    </nav>
+</header>
+
+<footer th:fragment="pie">
+    <p>imdb_dwes · Desarrollo Web en Entorno Servidor</p>
+</footer>
+</body>
+</html>

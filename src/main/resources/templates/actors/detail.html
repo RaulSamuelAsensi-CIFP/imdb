@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza(${actor.firstName + ' ' + actor.lastName})}"></head>
+<body>
+<header th:replace="~{fragmentos :: cabecera}"></header>
+<main>
+    <h1 th:text="${actor.firstName + ' ' + actor.lastName}">Actor</h1>
+    <h2>Filmografía (<span th:text="${actor.roles.size()}">0</span>)</h2>
+    <table>
+        <thead>
+        <tr><th>Año</th><th>Película</th><th>Papel</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="r : ${actor.roles}">
+            <td th:text="${r.movieYear}">1999</td>
+            <td>
+                <a th:href="@{/movies/{id}(id=${r.movieId})}" th:text="${r.movieName}">Película</a>
+            </td>
+            <td th:text="${r.characterName}">Papel</td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+<footer th:replace="~{fragmentos :: pie}"></footer>
+</body>
+</html>

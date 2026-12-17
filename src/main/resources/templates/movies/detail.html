@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza(${movie.name})}"></head>
+<body>
+<header th:replace="~{fragmentos :: cabecera}"></header>
+<main>
+    <section class="ficha">
+        <img th:src="${movie.posterUrl}" th:alt="${movie.name}">
+        <div>
+            <h1 th:text="${movie.name}">Película</h1>
+            <p>
+                <strong>Año:</strong> <span th:text="${movie.year}">1999</span> ·
+                <strong>Nota IMDb:</strong>
+                <span class="nota" th:text="${movie.rating != null ? movie.rating : 'Sin nota'}">8.5</span>
+            </p>
+            <p>
+                <strong>Géneros:</strong>
+                <span class="etiqueta" th:each="g : ${movie.genres}" th:text="${g}">Sci-Fi</span>
+            </p>
+            <p>
+                <strong>Dirección:</strong>
+                <span th:each="d, stat : ${movie.directors}">
+                    <a th:href="@{/directors/{id}(id=${d.id})}"
+                       th:text="${d.firstName + ' ' + d.lastName}">Director</a><span th:if="${!stat.last}">, </span>
+                </span>
+            </p>
+        </div>
+    </section>
+
+    <section>
+        <h2>Reparto (<span th:text="${movie.cast.size()}">0</span>)</h2>
+        <table>
+            <thead>
+            <tr><th>Actor / Actriz</th><th>Papel</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${movie.cast}">
+                <td>
+                    <a th:href="@{/actors/{id}(id=${r.actorId})}"
+                       th:text="${r.actorFirstName + ' ' + r.actorLastName}">Actor</a>
+                </td>
+                <td th:text="${r.characterName}">Papel</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>Comentarios (<span th:text="${movie.comments.size()}">0</span>)</h2>
+        <p th:if="${movie.comments.isEmpty()}">Esta película todavía no tiene comentarios.</p>
+        <article class="comentario" th:each="c : ${movie.comments}">
+            <div class="comentario-meta">
+                <strong th:text="${c.author}">autor</strong> ·
+                <span th:text="${#temporals.format(c.createdAt, 'dd/MM/yyyy HH:mm')}">01/01/2026</span>
+                <span th:if="${c.edited}">(editado)</span>
+            </div>
+            <p th:text="${c.text}">Texto</p>
+        </article>
+    </section>
+</main>
+<footer th:replace="~{fragmentos :: pie}"></footer>
+</body>
+</html>

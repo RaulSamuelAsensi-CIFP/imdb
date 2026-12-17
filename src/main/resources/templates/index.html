@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Portada')}"></head>
+<body>
+<header th:replace="~{fragmentos :: cabecera}"></header>
+<main>
+    <h1>Top 10 películas mejor valoradas</h1>
+    <ul class="grid">
+        <li class="card" th:each="movie : ${movies}">
+            <a th:href="@{/movies/{id}(id=${movie.id})}">
+                <img th:src="${movie.posterUrl}" th:alt="${movie.name}">
+                <h2 th:text="${movie.name}">Título</h2>
+            </a>
+            <p>
+                <span th:text="${movie.year}">1999</span> ·
+                <span class="nota" th:text="${movie.rating != null ? movie.rating : 'Sin nota'}">8.5</span>
+            </p>
+        </li>
+    </ul>
+</main>
+<footer th:replace="~{fragmentos :: pie}"></footer>
+</body>
+</html>

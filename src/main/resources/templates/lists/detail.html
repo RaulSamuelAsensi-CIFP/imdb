@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza(${list.name})}"></head>
+<body>
+<header th:replace="~{fragmentos :: cabecera}"></header>
+<main>
+    <h1 th:text="${list.name}">Lista</h1>
+    <p><strong>Creada por:</strong> <span th:text="${list.ownerUsername}">ana</span></p>
+    <p th:if="${list.description != null}" th:text="${list.description}">Descripción</p>
+
+    <h2>Películas (<span th:text="${list.movies.size()}">0</span>)</h2>
+    <ul class="grid">
+        <li class="card" th:each="movie : ${list.movies}">
+            <a th:href="@{/movies/{id}(id=${movie.id})}">
+                <img th:src="${movie.posterUrl}" th:alt="${movie.name}">
+                <h3 th:text="${movie.name}">Título</h3>
+            </a>
+            <p>
+                <span th:text="${movie.year}">1999</span> ·
+                <span class="nota" th:text="${movie.rating != null ? movie.rating : 'Sin nota'}">8.5</span>
+            </p>
+        </li>
+    </ul>
+</main>
+<footer th:replace="~{fragmentos :: pie}"></footer>
+</body>
+</html>
