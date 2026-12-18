@@ -134,7 +134,7 @@ Los controladores solo reciben DTO (`record` del paquete `org.fhu86918.imdb.dto`
 ### 3. Dónde se leen el reparto y los comentarios
 
 El reparto y los comentarios se leen dentro de `MovieServiceImpl.findDetail(Integer id)` mediante `RoleRepository.findByMovieIdOrderByActorLastNameAsc(id)` y `CommentRepository.findByMovieIdOrderByCreatedAtDesc(id)`, accediendo a `r.getActor()` y `c.getUser()` para construir `RoleSummary` y `CommentSummary`. No se produce `LazyInitializationException` porque el método lleva `@Transactional(readOnly = true)`, manteniendo abierta la sesión de Hibernate hasta construir el DTO completo.
-
+ 
 ### 4. Interfaz, implementación e inyección por constructor
 
 Dividir cada servicio en interfaz (`MovieService`, `ActorService`, `DirectorService`, `MovieListService`) e implementación `@Service` (`*ServiceImpl`) hace que los controladores dependan de un contrato y no de una clase concreta, facilitando cambios futuros o pruebas aisladas. Pasar los repositorios por el constructor a atributos `final` garantiza que el servicio no puede instanciarse sin sus dependencias y deja explícito todo lo que necesita.
